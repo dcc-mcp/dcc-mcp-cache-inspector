@@ -6,7 +6,7 @@ metadata:
   dcc-mcp:
     dcc: any
     layer: infrastructure
-    compatibility: "Python 3.9+, dcc-mcp-core 0.20.3+"
+    compatibility: "Python 3.9+, dcc-mcp-core 0.22.2+"
     version: "0.3.0"
     tags: [pipeline, read-only, houdini, cache]
     search-hint: "offline Houdini bgeo bgeo.sc geo cache inspect point primitive vertex counts bounds attributes read-only no Houdini"

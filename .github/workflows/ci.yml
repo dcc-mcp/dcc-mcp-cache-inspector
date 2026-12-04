@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install pytest ruff pyyaml blosc "dcc-mcp-core>=0.20.3,<1"
+      - run: python -m pip install pytest ruff pyyaml blosc "dcc-mcp-core>=0.22.2,<1"
       - run: python -m pytest
 
   lint-and-pack:
@@ -45,22 +45,25 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install pytest ruff pyyaml blosc "dcc-mcp-core>=0.20.3,<1"
+      - run: python -m pip install pytest ruff pyyaml blosc "dcc-mcp-core>=0.22.2,<1"
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest
-      - name: Install the pinned DCC-MCP CLI
+      - name: Install the official dccmcp CLI
         shell: bash
         run: |
           mkdir -p .tools
           curl --fail --location --silent --show-error \
-            https://github.com/dcc-mcp/dcc-mcp-core/releases/download/v0.20.3/dcc-mcp-cli-linux-x86_64 \
-            --output .tools/dcc-mcp-cli
-          echo "1eb33e50866a6dff73c032e2cc8691539034e9312d0962ebdc86057d26062a25  .tools/dcc-mcp-cli" | sha256sum --check
-          chmod +x .tools/dcc-mcp-cli
+            https://github.com/dcc-mcp/dcc-mcp-cli/releases/download/v0.23.3/dccmcp-linux-x86_64 \
+            --output .tools/dccmcp
+          curl --fail --location --silent --show-error \
+            https://github.com/dcc-mcp/dcc-mcp-cli/releases/download/v0.23.3/dccmcp-linux-x86_64.sha256 \
+            --output .tools/dccmcp.sha256
+          (cd .tools && sed -i 's/  dccmcp-linux-x86_64$/  dccmcp/' dccmcp.sha256 && sha256sum --check dccmcp.sha256)
+          chmod +x .tools/dccmcp
       - name: Validate and pack the Skill
         shell: bash
         run: |
-          .tools/dcc-mcp-cli lint skill/cache-inspection --warnings-as-errors
-          .tools/dcc-mcp-cli marketplace pack skill/cache-inspection --out dist/
+          .tools/dccmcp lint skill/cache-inspection --warnings-as-errors
+          .tools/dccmcp marketplace pack skill/cache-inspection --out dist/
           python -c "import pathlib, zipfile; archive=next(pathlib.Path('dist').glob('*.zip')); names=zipfile.ZipFile(archive).namelist(); assert any(name.endswith('SKILL.md') for name in names); assert any(name.endswith('scripts/_bgeo_parser.py') for name in names); assert not any('__pycache__' in name or name.endswith('.pyc') for name in names)"
