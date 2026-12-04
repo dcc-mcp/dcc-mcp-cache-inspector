@@ -32,16 +32,33 @@ The result deliberately excludes the free-form `info` block because producers
 may write hostnames, usernames, or source paths there. Raw geometry payloads are
 never returned.
 
-## Install
+## Install and enable
+
+Install the official `dccmcp` CLI with the
+[CLI installer](https://github.com/dcc-mcp/dcc-mcp-cli#install), or download a
+release asset from
+[DCC-MCP CLI releases](https://github.com/dcc-mcp/dcc-mcp-cli/releases/latest).
+Use the `dccmcp` command below; older `dcc-mcp-cli` spellings are no longer the
+standard CLI path.
 
 ```bash
-dcc-mcp-cli marketplace install dcc-mcp-cache-inspector --dcc houdini --reload
+dccmcp marketplace install dcc-mcp-cache-inspector --dcc houdini --reload
 ```
 
-Choose the concrete adapter that owns the workflow; the Skill declares
-`metadata.dcc-mcp.dcc: any` and can be installed for other DCCs. Python 3.9 or
-newer and `blosc>=1.11.2,<2` are required. Marketplace discovery reports the
-runtime requirement but never installs it automatically.
+This installs the Skill for the selected Houdini adapter and reloads its skill
+paths in the running session. Choose the concrete adapter that owns the
+workflow; the Skill declares `metadata.dcc-mcp.dcc: any` and can be installed
+for other DCCs. Python 3.9 or newer and `blosc>=1.11.2,<2` are required.
+Marketplace discovery reports the runtime requirement but never installs it
+automatically. `dcc-mcp-core>=0.22.2,<1` remains Python 3.7 compatible, but
+this host-neutral Skill requires Python 3.9 because of its Blosc runtime.
+
+Verify the installation through the same CLI:
+
+```bash
+dccmcp marketplace list-installed --dcc houdini
+dccmcp search --query "inspect cache" --dcc-type houdini
+```
 
 ## Typed MCP tools
 
@@ -76,12 +93,12 @@ publishes the binary JSON reference separately:
 ## Development
 
 ```bash
-python -m pip install pytest ruff pyyaml blosc dcc-mcp-core
+python -m pip install pytest ruff pyyaml blosc "dcc-mcp-core>=0.22.2,<1"
 ruff check .
 ruff format --check .
 pytest
-dcc-mcp-cli lint skill/cache-inspection --warnings-as-errors
-dcc-mcp-cli marketplace pack skill/cache-inspection --out dist/
+dccmcp lint skill/cache-inspection --warnings-as-errors
+dccmcp marketplace pack skill/cache-inspection --out dist/
 ```
 
 Architecture and validation details are in [docs/architecture.md](docs/architecture.md).
